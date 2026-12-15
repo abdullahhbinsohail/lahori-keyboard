@@ -1,5 +1,5 @@
 /*
- * Lahori Keyboard - suggestion engine
+ * Apni Boli - suggestion engine
  * Part of a modified version of FlorisBoard (Apache License 2.0). This file is new.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");

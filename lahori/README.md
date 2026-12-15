@@ -1,5 +1,6 @@
-# Lahori Keyboard
+# Apni Boli (Our Own Way of Speaking)
 
+**Roman Urdu autocorrect keyboard.** 
 An Android keyboard whose suggestions come from how people in Pakistan actually spell when they type: **Roman Urdu, English and Punjabi in one dictionary of 9,337 spellings**, so the keyboard never forces one language's spelling. Frequencies are counted from about 20,000 real Roman Urdu comments, plus a few estimated student and Punjabi words (`data/SOURCES.md`). Built as a modified version of [FlorisBoard](https://github.com/florisboard/florisboard) (Apache 2.0). Not an official FlorisBoard release.
 
 ## How the suggestions behave
@@ -43,7 +44,7 @@ test-round notes ──► testing/annoyance_log.csv ──► report.py ──�
 | `lahori/feedback/` | Feedback form responses and messages (consent only) |
 | `.github/workflows/lahori-check.yml` | Runs all checks on every push |
 
-Built on **FlorisBoard v0.5.2**, the last stable release. (FlorisBoard's newer development code is mid-rewrite and doesn't show suggestions.) Other FlorisBoard changes: suggestions are on by default (`AppPrefs.kt`), the app is called **Lahori Keyboard** with its own app ID `io.github.lahorikeyboard` (so it installs next to real FlorisBoard), and the version is `0.1.0-round1`.
+Built on **FlorisBoard v0.5.2**, the last stable release. (FlorisBoard's newer development code is mid-rewrite and doesn't show suggestions.) Other FlorisBoard changes: suggestions are on by default (`AppPrefs.kt`), the app is called **Apni Boli** with its own app ID `io.github.lahorikeyboard` (so it installs next to real FlorisBoard), and the version is `0.1.0-round1`.
 
 ## Everyday commands
 

@@ -1,4 +1,4 @@
-# Lahori Keyboard: every Monday, record how many times each released APK was downloaded.
+# Apni Boli: every Monday, record how many times each released APK was downloaded.
 # The commit it makes carries GitHub's timestamp, so the history is dated evidence.
 name: Lahori install counts
 

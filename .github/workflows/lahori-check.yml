@@ -1,4 +1,4 @@
-# Lahori Keyboard: runs on every push, so each dated commit also has a dated check result.
+# Apni Boli: runs on every push, so each dated commit also has a dated check result.
 name: Lahori checks
 
 on:

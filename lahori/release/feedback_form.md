@@ -6,7 +6,7 @@ Form settings: **do not collect email addresses**, don't require sign-in, and tu
 
 **Section 1: Consent** (required)
 
-> This form asks about your experience with Lahori Keyboard. It is optional and anonymous: it does not record your name or email. Please don't paste messages you've sent to anyone; describe the problem instead, or give the single word involved. Answers are summarised in a school project on GitHub; individual answers are not published with any identifying details. You can skip any question.
+> This form asks about your experience with Apni Boli. It is optional and anonymous: it does not record your name or email. Please don't paste messages you've sent to anyone; describe the problem instead, or give the single word involved. Answers are summarised in a school project on GitHub; individual answers are not published with any identifying details. You can skip any question.
 
 Do you agree to share feedback on these terms?
 - Yes, continue → Section 2
@@ -15,7 +15,7 @@ Do you agree to share feedback on these terms?
 **Section 2: Your keyboard**
 
 1. Which school are you at? *(short answer, optional)*
-2. How long have you used Lahori Keyboard? *(less than a day / a few days / a week or more)*
+2. How long have you used Apni Boli? *(less than a day / a few days / a week or more)*
 3. Which languages do you type in? *(tick all: Roman Urdu / English / Punjabi / other)*
 
 **Section 3: Suggestions**

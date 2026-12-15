@@ -1,5 +1,5 @@
 /*
- * Lahori Keyboard - laptop checker for the suggestion engine. Run through check.py.
+ * Apni Boli - laptop checker for the suggestion engine. Run through check.py.
  * Licensed under the Apache License, Version 2.0.
  */
 

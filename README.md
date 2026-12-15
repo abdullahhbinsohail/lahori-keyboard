@@ -1,4 +1,4 @@
-> **Lahori Keyboard.** This repository is a modified version of FlorisBoard v0.5.2 that suggests the spellings
+> **Apni Boli.** This repository is a modified version of FlorisBoard v0.5.2 that suggests the spellings
 > people actually use in Roman Urdu, English and Punjabi. Start at [`lahori/README.md`](lahori/README.md).
 > It is not an official FlorisBoard release. The original FlorisBoard README follows.
 

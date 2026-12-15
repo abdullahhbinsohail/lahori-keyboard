@@ -67,7 +67,7 @@ android {
     }
 
     defaultConfig {
-        // Lahori Keyboard: own app ID, so it installs next to (and is never confused with) official FlorisBoard.
+        // Apni Boli: own app ID, so it installs next to (and is never confused with) official FlorisBoard.
         applicationId = "io.github.lahorikeyboard"
         minSdk = projectMinSdk.toInt()
         targetSdk = projectTargetSdk.toInt()

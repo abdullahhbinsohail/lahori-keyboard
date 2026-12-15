@@ -2,7 +2,7 @@ name: FlorisBoard CI
 
 on:
   push:
-    branches: [ main, main-lahori ]  # Lahori Keyboard: also build the Lahori branch
+    branches: [ main, main-lahori ]  # Apni Boli: also build the Lahori branch
     paths-ignore:
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/PULL_REQUEST_TEMPLATE.md"
@@ -15,7 +15,7 @@ on:
       - "README.md"
       - "ROADMAP.md"
   pull_request:
-    branches: [ main, main-lahori ]  # Lahori Keyboard: also build the Lahori branch
+    branches: [ main, main-lahori ]  # Apni Boli: also build the Lahori branch
 
 jobs:
   build:

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * MODIFIED for Lahori Keyboard (2026): the placeholder suggestion and spelling logic was replaced
+ * MODIFIED for Apni Boli (2026): the placeholder suggestion and spelling logic was replaced
  * with org.lahorikeyboard.nlp.LahoriEngine, which reads ime/dict/lahori.tsv (built from
  * lahori/data/frequency_table.csv). Debug logging of suggestions was removed so nothing typed is logged.
  */

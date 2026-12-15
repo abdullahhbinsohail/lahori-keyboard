@@ -729,7 +729,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val enabled = boolean(
             key = "suggestion__enabled",
-            // Lahori Keyboard: suggestions on by default (FlorisBoard default is false).
+            // Apni Boli: suggestions on by default (FlorisBoard default is false).
             default = true,
         )
         val displayMode = enum(

@@ -20,7 +20,7 @@ Read this before we start. You can stop at any time without giving a reason.
 
 **Where it goes.** Notes are stored by code in my project's GitHub repository, which other people may read. The sheet that links codes to names stays offline and is destroyed after grading. If you want your notes removed, tell me your code before the project is submitted and I'll delete them.
 
-**Your phone.** If you install the keyboard on your own phone, you can uninstall it at any time (Settings → Apps → Lahori Keyboard → Uninstall).
+**Your phone.** If you install the keyboard on your own phone, you can uninstall it at any time (Settings → Apps → Apni Boli → Uninstall).
 
 ---
 

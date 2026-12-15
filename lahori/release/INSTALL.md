@@ -1,4 +1,6 @@
-# Lahori Keyboard: install guide
+# Apni Boli: install guide
+
+*Our Own Way of Speaking: a Roman Urdu autocorrect keyboard.*
 
 A free Android keyboard that suggests the spellings people in Lahore actually use: **Roman Urdu, English and Punjabi together**, without forcing one language. Built on the open-source FlorisBoard keyboard. Needs **Android 8 or newer**.
 
@@ -18,9 +20,9 @@ Open this link on your phone and download the newest `.apk` file:
 
 ## 3. Turn it on
 
-1. Open **Lahori Keyboard** from your apps and tap **Get started**.
-2. **Enable:** tap **Open system settings** and switch on **Lahori Keyboard**. Android shows a standard warning that every keyboard "may be able to collect all the text you type". Tap **OK**. (This keyboard has no internet access and stores nothing.)
-3. **Select:** go back, tap **Switch keyboard**, choose **Lahori Keyboard**.
+1. Open **Apni Boli** from your apps and tap **Get started**.
+2. **Enable:** tap **Open system settings** and switch on **Apni Boli**. Android shows a standard warning that every keyboard "may be able to collect all the text you type". Tap **OK**. (This keyboard has no internet access and stores nothing.)
+3. **Select:** go back, tap **Switch keyboard**, choose **Apni Boli**.
 4. **Notifications:** optional, only used if the app crashes. **Skip for now** is fine.
 
 ## 4. Use it
@@ -34,7 +36,7 @@ Open this link on your phone and download the newest `.apk` file:
 ## Update or remove
 
 - **Update:** install the new `.apk` over the old one. If it says "App not installed", uninstall the old version first (test versions are signed differently from the final one).
-- **Remove:** switch back to your old keyboard first, then **Settings → Apps → Lahori Keyboard → Uninstall**.
+- **Remove:** switch back to your old keyboard first, then **Settings → Apps → Apni Boli → Uninstall**.
 
 ## Feedback (optional)
 
