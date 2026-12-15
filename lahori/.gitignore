@@ -1,0 +1,4 @@
+__pycache__/
+build/
+# FlorisBoard's root .gitignore hides every folder named release; keep ours.
+!release/

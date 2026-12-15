@@ -1,3 +1,7 @@
+> **Lahori Keyboard.** This repository is a modified version of FlorisBoard that suggests the spellings
+> Lahoris actually use, in Roman Urdu, English and Punjabi. Start at [`lahori/README.md`](lahori/README.md).
+> It is not an official FlorisBoard release. The original FlorisBoard README follows.
+
 <img align="left" width="80" height="80"
 src=".github/repo_icon.png" alt="App icon">
 
