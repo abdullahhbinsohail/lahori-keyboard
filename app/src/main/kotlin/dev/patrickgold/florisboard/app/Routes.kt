@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021-2026 The FlorisBoard Contributors
+ * Copyright (C) 2021-2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
-import androidx.core.net.toUri
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -42,10 +41,14 @@ import dev.patrickgold.florisboard.app.devtools.AndroidSettingsScreen
 import dev.patrickgold.florisboard.app.devtools.DevtoolsScreen
 import dev.patrickgold.florisboard.app.devtools.ExportDebugLogScreen
 import dev.patrickgold.florisboard.app.ext.CheckUpdatesScreen
-import dev.patrickgold.florisboard.app.ext.ExtensionDetailScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionEditScreen
+import dev.patrickgold.florisboard.app.ext.ExtensionExportScreen
+import dev.patrickgold.florisboard.app.ext.ExtensionHomeScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionImportScreen
 import dev.patrickgold.florisboard.app.ext.ExtensionImportScreenType
+import dev.patrickgold.florisboard.app.ext.ExtensionListScreen
+import dev.patrickgold.florisboard.app.ext.ExtensionListScreenType
+import dev.patrickgold.florisboard.app.ext.ExtensionViewScreen
 import dev.patrickgold.florisboard.app.settings.HomeScreen
 import dev.patrickgold.florisboard.app.settings.about.AboutScreen
 import dev.patrickgold.florisboard.app.settings.about.ProjectLicenseScreen
@@ -59,7 +62,6 @@ import dev.patrickgold.florisboard.app.settings.dictionary.DictionaryScreen
 import dev.patrickgold.florisboard.app.settings.dictionary.UserDictionaryScreen
 import dev.patrickgold.florisboard.app.settings.dictionary.UserDictionaryType
 import dev.patrickgold.florisboard.app.settings.gestures.GesturesScreen
-import dev.patrickgold.florisboard.app.settings.keyboard.FnKeyScreen
 import dev.patrickgold.florisboard.app.settings.keyboard.InputFeedbackScreen
 import dev.patrickgold.florisboard.app.settings.keyboard.KeyboardScreen
 import dev.patrickgold.florisboard.app.settings.localization.LanguagePackManagerScreen
@@ -69,12 +71,12 @@ import dev.patrickgold.florisboard.app.settings.localization.SelectLocaleScreen
 import dev.patrickgold.florisboard.app.settings.localization.SubtypeEditorScreen
 import dev.patrickgold.florisboard.app.settings.media.MediaScreen
 import dev.patrickgold.florisboard.app.settings.smartbar.SmartbarScreen
+import dev.patrickgold.florisboard.app.settings.theme.ThemeManagerScreen
+import dev.patrickgold.florisboard.app.settings.theme.ThemeManagerScreenAction
 import dev.patrickgold.florisboard.app.settings.theme.ThemeScreen
-import dev.patrickgold.florisboard.app.settings.theme.ThemeSelectionScreen
-import dev.patrickgold.florisboard.app.settings.theme.ThemeSelectionScreenAction
 import dev.patrickgold.florisboard.app.settings.typing.TypingScreen
 import dev.patrickgold.florisboard.app.setup.SetupScreen
-import dev.patrickgold.florisboard.ime.extension.ExtensionType
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 
@@ -98,9 +100,7 @@ inline fun <reified T : Any> NavGraphBuilder.composableWithDeepLink(
 object Routes {
     object Setup {
         @Serializable
-        data class Screen(
-            val hasRestoredBackup: Boolean = false,
-        )
+        object Screen
     }
 
     object Settings {
@@ -133,20 +133,16 @@ object Routes {
         object Theme
 
         @Serializable
-        @Deeplink("settings/theme/selection")
-        data class ThemeSelection(val action: ThemeSelectionScreenAction)
+        @Deeplink("settings/theme/manage")
+        data class ThemeManager(val action: ThemeManagerScreenAction)
 
         @Serializable
         @Deeplink("settings/keyboard")
-        object Keyboard {
-            @Serializable
-            @Deeplink("settings/keyboard/fn-key")
-            object FnKey
+        object Keyboard
 
-            @Serializable
-            @Deeplink("settings/keyboard/input-feedback")
-            object InputFeedback
-        }
+        @Serializable
+        @Deeplink("settings/keyboard/input-feedback")
+        object InputFeedback
 
         @Serializable
         @Deeplink("settings/smartbar")
@@ -190,7 +186,7 @@ object Routes {
 
         @Serializable
         @Deeplink("settings/other/restore")
-        data class Restore(val isSetup: Boolean = false)
+        object Restore
 
         @Serializable
         @Deeplink("settings/about")
@@ -225,16 +221,28 @@ object Routes {
 
     object Ext {
         @Serializable
-        @Deeplink("ext/detail")
-        data class Detail(val id: String)
+        @Deeplink("ext")
+        object Home
+
+        @Serializable
+        @Deeplink("ext/list")
+        data class List(val type: ExtensionListScreenType, val showUpdate: Boolean? = null)
 
         @Serializable
         @Deeplink("ext/edit")
-        data class Edit(val id: String?, val type: ExtensionType)
+        data class Edit(val id: String, @SerialName("create") val serialType: String? = null)
+
+        @Serializable
+        @Deeplink("ext/export")
+        data class Export(val id: String)
 
         @Serializable
         @Deeplink("ext/import")
-        data class Import(val type: ExtensionImportScreenType, val givenUriStr: String? = null)
+        data class Import(val type: ExtensionImportScreenType, val uuid: String? = null)
+
+        @Serializable
+        @Deeplink("ext/view")
+        data class View(val id: String)
 
         @Serializable
         @Deeplink("ext/check-updates")
@@ -257,29 +265,15 @@ object Routes {
             exitTransition = {
                 slideOut { IntOffset(-it.width, 0) } + fadeOut()
             },
-            popEnterTransition = {
-                EnterTransition.None
-            } ,
+            popEnterTransition = { EnterTransition.None },
             popExitTransition = {
                 scaleOut(
                     targetScale = 0.85F,
                     transformOrigin = TransformOrigin(pivotFractionX = 0.8f, pivotFractionY = 0.5f)
                 ) + fadeOut(spring(stiffness = Spring.StiffnessMedium))
             },
-            predictivePopEnterTransition = {
-                EnterTransition.None
-            },
-            predictivePopExitTransition = {
-                scaleOut(
-                    targetScale = 0.85F,
-                    transformOrigin = TransformOrigin(pivotFractionX = 0.8f, pivotFractionY = 0.5f)
-                ) + fadeOut(spring(stiffness = Spring.StiffnessMedium))
-            },
         ) {
-            composable<Setup.Screen> { navBackStack ->
-                val payload = navBackStack.toRoute<Setup.Screen>()
-                SetupScreen(payload.hasRestoredBackup)
-            }
+            composable<Setup.Screen> { SetupScreen() }
 
             composableWithDeepLink(Settings.Home::class) { HomeScreen() }
 
@@ -296,14 +290,13 @@ object Routes {
             }
 
             composableWithDeepLink(Settings.Theme::class) { ThemeScreen() }
-            composableWithDeepLink(Settings.ThemeSelection::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.ThemeSelection>()
-                ThemeSelectionScreen(payload.action)
+            composableWithDeepLink(Settings.ThemeManager::class) { navBackStack ->
+                val payload = navBackStack.toRoute<Settings.ThemeManager>()
+                ThemeManagerScreen(payload.action)
             }
 
             composableWithDeepLink(Settings.Keyboard::class) { KeyboardScreen() }
-            composableWithDeepLink(Settings.Keyboard.FnKey::class) { FnKeyScreen() }
-            composableWithDeepLink(Settings.Keyboard.InputFeedback::class) { InputFeedbackScreen() }
+            composableWithDeepLink(Settings.InputFeedback::class) { InputFeedbackScreen() }
 
             composableWithDeepLink(Settings.Smartbar::class) { SmartbarScreen() }
 
@@ -324,10 +317,7 @@ object Routes {
             composableWithDeepLink(Settings.Other::class) { OtherScreen() }
             composableWithDeepLink(Settings.PhysicalKeyboard::class) { PhysicalKeyboardScreen() }
             composableWithDeepLink(Settings.Backup::class) { BackupScreen() }
-            composableWithDeepLink(Settings.Restore::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Settings.Restore>()
-                RestoreScreen(payload.isSetup)
-            }
+            composableWithDeepLink(Settings.Restore::class) { RestoreScreen() }
 
             composableWithDeepLink(Settings.About::class) { AboutScreen() }
             composableWithDeepLink(Settings.ProjectLicense::class) { ProjectLicenseScreen() }
@@ -341,22 +331,35 @@ object Routes {
             }
             composableWithDeepLink(Devtools.ExportDebugLog::class) { ExportDebugLogScreen() }
 
-            composableWithDeepLink(Ext.Detail::class) { navBackStack ->
-                val payload = navBackStack.toRoute<Ext.Detail>()
-                ExtensionDetailScreen(payload.id)
+            composableWithDeepLink(Ext.Home::class) { ExtensionHomeScreen() }
+            composableWithDeepLink(Ext.List::class) { navBackStack ->
+                val payload = navBackStack.toRoute<Ext.List>()
+                val showUpdate = payload.showUpdate != null && payload.showUpdate
+                ExtensionListScreen(payload.type, showUpdate)
             }
             composableWithDeepLink(Ext.Edit::class) { navBackStack ->
                 val payload = navBackStack.toRoute<Ext.Edit>()
                 val extensionId = payload.id
-                val type = payload.type
-                ExtensionEditScreen(extensionId, type)
+                val serialType = payload.serialType
+                ExtensionEditScreen(
+                    id = extensionId,
+                    createSerialType = serialType.takeIf { !it.isNullOrBlank() },
+                )
+            }
+            composableWithDeepLink(Ext.Export::class) { navBackStack ->
+                val payload = navBackStack.toRoute<Ext.Export>()
+                val extensionId = payload.id
+                ExtensionExportScreen(id = extensionId)
             }
             composableWithDeepLink(Ext.Import::class) { navBackStack ->
                 val payload = navBackStack.toRoute<Ext.Import>()
-                val givenUriList = if (payload.givenUriStr != null) {
-                    listOf(payload.givenUriStr.toUri())
-                } else null
-                ExtensionImportScreen(payload.type, givenUriList)
+                val uuid = payload.uuid
+                ExtensionImportScreen(payload.type, uuid)
+            }
+            composableWithDeepLink(Ext.View::class) { navBackStack ->
+                val payload = navBackStack.toRoute<Ext.View>()
+                val extensionId = payload.id
+                ExtensionViewScreen(id = extensionId)
             }
             composableWithDeepLink(Ext.CheckUpdates::class) {
                 CheckUpdatesScreen()

@@ -1,5 +1,5 @@
-> **Lahori Keyboard.** This repository is a modified version of FlorisBoard that suggests the spellings
-> Lahoris actually use, in Roman Urdu, English and Punjabi. Start at [`lahori/README.md`](lahori/README.md).
+> **Lahori Keyboard.** This repository is a modified version of FlorisBoard v0.5.2 that suggests the spellings
+> people actually use in Roman Urdu, English and Punjabi. Start at [`lahori/README.md`](lahori/README.md).
 > It is not an official FlorisBoard release. The original FlorisBoard README follows.
 
 <img align="left" width="80" height="80"
@@ -13,23 +13,23 @@ fully respecting your privacy. Currently in beta state.
 
 <table>
 <tr>
-<th style="text-align: center; width: 50%">
+<th align="center" width="50%">
 <h3>Stable <a href="https://github.com/florisboard/florisboard/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/florisboard/florisboard?sort=semver&display_name=tag&color=28a745"></a></h3>
 </th>
-<th style="text-align: center; width: 50%">
+<th align="center" width="50%">
 <h3>Preview <a href="https://github.com/florisboard/florisboard/releases"><img alt="Latest preview release" src="https://img.shields.io/github/v/release/florisboard/florisboard?include_prereleases&sort=semver&display_name=tag&color=fd7e14"></a></h3>
 </th>
 </tr>
 <tr>
-<td style="vertical-align: top">
+<td valign="top">
 <p><i>Major versions only</i><br><br>Updates are more polished, new features are matured and tested through to ensure a stable experience.</p>
 </td>
-<td style="vertical-align: top">
+<td valign="top">
 <p><i>Major + Alpha/Beta/Rc versions</i><br><br>Updates contain new features that may not be fully matured yet and bugs are more likely to occur. Allows you to give early feedback.</p>
 </td>
 </tr>
 <tr>
-<td style="vertical-align: top">
+<td valign="top">
 <p>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/dev.patrickgold.florisboard"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="64" alt="IzzySoft repo badge"></a>
 <a href="https://f-droid.org/packages/dev.patrickgold.florisboard"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="64" alt="F-Droid badge"></a>
@@ -50,7 +50,7 @@ fully respecting your privacy. Currently in beta state.
 
 </p>
 </td>
-<td style="vertical-align: top">
+<td valign="top">
 <p><a href="https://apt.izzysoft.de/fdroid/index/apk/dev.patrickgold.florisboard.beta"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="64" alt="IzzySoft repo badge"></a></p>
 <p>
 
@@ -91,7 +91,7 @@ different ways to help out, please see the [contribution guidelines](CONTRIBUTIN
 
 ## Addons Store
 The official [Addons Store](https://beta.addons.florisboard.org) offers the possibility for the community to share and download FlorisBoard extensions.
-Instructions on how to publish addons can be found [here](https://docs.florisboard.org/publishing).
+Instructions on how to publish addons can be found [here](https://github.com/florisboard/florisboard/wiki/How-to-publish-on-FlorisBoard-Addons).
 
 Many thanks to Ali ([@4H1R](https://github.com/4H1R)) for implementing the store!
 
@@ -100,7 +100,7 @@ Many thanks to Ali ([@4H1R](https://github.com/4H1R)) for implementing the store
 > Later on we plan to add support for language packs and keyboard extensions.
 
 ## List of permissions FlorisBoard requests
-Please refer to this [page](https://docs.florisboard.org/permissions)
+Please refer to this [page](https://github.com/florisboard/florisboard/wiki/List-of-permissions-FlorisBoard-requests)
 to get more information on this topic.
 
 ## APK signing certificate hashes
@@ -137,7 +137,7 @@ Many thanks to [Nikolay Anzarov](https://www.behance.net/nikolayanzarov) ([@Bloo
 
 ## License
 ```
-Copyright 2020-2026 The FlorisBoard Contributors
+Copyright 2020-2025 The FlorisBoard Contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

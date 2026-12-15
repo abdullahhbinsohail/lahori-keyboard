@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2026 The FlorisBoard Contributors
+ * Copyright (C) 2022-2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,21 +14,22 @@
  * limitations under the License.
  */
 
-import com.android.build.api.dsl.ApplicationExtension
-import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.agp.application)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.plugin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.mikepenz.aboutlibraries)
-    alias(libs.plugins.kotest)
-    alias(libs.plugins.kotlinx.kover)
 }
 
-val projectVersionName = providers.gradleProperty("projectVersionName").get()
+val projectMinSdk: String by project
+val projectTargetSdk: String by project
+val projectCompileSdk: String by project
+val projectVersionCode: String by project
+val projectVersionName: String by project
 val projectVersionNameSuffix = projectVersionName.substringAfter("-", "").let { suffix ->
     if (suffix.isNotEmpty()) {
         "-$suffix"
@@ -42,18 +43,15 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.set(listOf(
             "-opt-in=kotlin.contracts.ExperimentalContracts",
-            "-jvm-default=enable",
+            "-Xjvm-default=all-compatibility",
             "-Xwhen-guards",
-            "-Xexplicit-backing-fields",
-            "-Xcontext-parameters",
-            "-XXLanguage:+LocalTypeAliases",
         ))
     }
 }
 
-configure<ApplicationExtension> {
+android {
     namespace = "dev.patrickgold.florisboard"
-    compileSdk = providers.gradleProperty("projectCompileSdk").get().toInt()
+    compileSdk = projectCompileSdk.toInt()
     buildToolsVersion = tools.versions.buildTools.get()
     ndkVersion = tools.versions.ndk.get()
 
@@ -62,12 +60,18 @@ configure<ApplicationExtension> {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.incremental", "true")
+        arg("room.expandProjection", "true")
+    }
+
     defaultConfig {
         // Lahori Keyboard: own app ID, so it installs next to (and is never confused with) official FlorisBoard.
         applicationId = "io.github.lahorikeyboard"
-        minSdk = providers.gradleProperty("projectMinSdk").get().toInt()
-        targetSdk = providers.gradleProperty("projectTargetSdk").get().toInt()
-        versionCode = providers.gradleProperty("projectVersionCode").get().toInt()
+        minSdk = projectMinSdk.toInt()
+        targetSdk = projectTargetSdk.toInt()
+        versionCode = projectVersionCode.toInt()
         versionName = projectVersionName.substringBefore("-")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -78,7 +82,12 @@ configure<ApplicationExtension> {
 
         sourceSets {
             maybeCreate("main").apply {
-                assets.directories += "src/main/assets"
+                assets {
+                    srcDirs("src/main/assets")
+                }
+                java {
+                    srcDirs("src/main/kotlin")
+                }
             }
         }
     }
@@ -104,6 +113,11 @@ configure<ApplicationExtension> {
 
             isDebuggable = true
             isJniDebuggable = false
+
+            resValue("mipmap", "floris_app_icon", "@mipmap/ic_app_icon_debug")
+            resValue("mipmap", "floris_app_icon_round", "@mipmap/ic_app_icon_debug_round")
+            resValue("drawable", "floris_app_icon_foreground", "@drawable/ic_app_icon_debug_foreground")
+            resValue("string", "floris_app_name", "FlorisBoard Debug")
         }
 
         create("beta") {
@@ -113,6 +127,11 @@ configure<ApplicationExtension> {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isMinifyEnabled = true
             isShrinkResources = true
+
+            resValue("mipmap", "floris_app_icon", "@mipmap/ic_app_icon_beta")
+            resValue("mipmap", "floris_app_icon_round", "@mipmap/ic_app_icon_beta_round")
+            resValue("drawable", "floris_app_icon_foreground", "@drawable/ic_app_icon_beta_foreground")
+            resValue("string", "floris_app_name", "FlorisBoard Beta")
         }
 
         named("release") {
@@ -121,16 +140,23 @@ configure<ApplicationExtension> {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             isMinifyEnabled = true
             isShrinkResources = true
+
+            resValue("mipmap", "floris_app_icon", "@mipmap/ic_app_icon_stable")
+            resValue("mipmap", "floris_app_icon_round", "@mipmap/ic_app_icon_stable_round")
+            resValue("drawable", "floris_app_icon_foreground", "@drawable/ic_app_icon_stable_foreground")
+            resValue("string", "floris_app_name", "@string/app_name")
         }
 
         create("benchmark") {
             initWith(getByName("release"))
-
-            applicationIdSuffix = ".bench"
-            versionNameSuffix = "-bench+${getGitCommitHash(short = true).get()}"
-
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+        }
+    }
+
+    aboutLibraries {
+        collect {
+            configPath = file("src/main/config")
         }
     }
 
@@ -148,27 +174,8 @@ configure<ApplicationExtension> {
     }
 }
 
-aboutLibraries {
-    collect {
-        configPath = file("src/main/config")
-    }
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.incremental", "true")
-    arg("room.expandProjection", "true")
-}
-
 tasks.withType<Test> {
-    testLogging {
-        events = setOf(TestLogEvent.FAILED, TestLogEvent.PASSED, TestLogEvent.SKIPPED)
-    }
     useJUnitPlatform()
-}
-
-kover {
-    useJacoco()
 }
 
 dependencies {
@@ -176,7 +183,6 @@ dependencies {
     implementation(composeBom)
     // testImplementation(composeBom)
     // androidTestImplementation(composeBom)
-    // My connection security code is: 9 8 5 0, check that you see the same numbers in my connection approval dialog.
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.activity.ktx)
@@ -196,18 +202,12 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.window.core)
     implementation(libs.cache4k)
-    implementation(libs.coil.compose)
-    //implementation(libs.coil.gif)
-    implementation(libs.coil.video)
-    implementation(libs.k3lp.core)
     implementation(libs.kotlin.reflect)
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.mikepenz.aboutlibraries.core)
     implementation(libs.mikepenz.aboutlibraries.compose)
-    implementation(libs.okio)
     implementation(libs.patrickgold.compose.tooltip)
     implementation(libs.patrickgold.jetpref.datastore.model)
     ksp(libs.patrickgold.jetpref.datastore.model.processor)
@@ -215,17 +215,13 @@ dependencies {
     implementation(libs.patrickgold.jetpref.material.ui)
 
     implementation(projects.lib.android)
+    implementation(projects.lib.color)
     implementation(projects.lib.compose)
     implementation(projects.lib.kotlin)
     implementation(projects.lib.native)
     implementation(projects.lib.snygg)
 
-    testImplementation(libs.kotest.assertions.core)
-    testImplementation(libs.kotest.property)
-    testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotlin.test.junit5)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
     androidTestImplementation(libs.androidx.test.ext)
     androidTestImplementation(libs.androidx.test.espresso.core)
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025-2026 The FlorisBoard Contributors
+ * Copyright (C) 2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,34 +16,32 @@
 
 package dev.patrickgold.florisboard.ime.theme
 
-import dev.patrickgold.florisboard.ime.io.canonicalizeOrNull
+import android.content.Context
 import dev.patrickgold.florisboard.lib.devtools.flogError
+import org.florisboard.lib.kotlin.io.subFile
 import org.florisboard.lib.snygg.value.SnyggAssetResolver
 import java.net.URI
 
-// TODO this class needs a proper rewrite
-class FlorisAssetResolver(val theme: ThemeController.Theme) : SnyggAssetResolver {
+class FlorisAssetResolver(val context: Context, val themeInfo: ThemeManager.ThemeInfo) : SnyggAssetResolver {
     override fun resolveAbsolutePath(uri: String) = runCatching {
         val uri = URI.create(uri)
         require(uri.scheme == "flex")
         require(uri.authority.isNullOrEmpty())
-        val extensionRef = checkNotNull(theme.extensionRef) { "Loaded directory was null" }
-        check(extensionRef.isCache || extensionRef.isInternal)
-        val storage = checkNotNull(theme.storage) { "Storage was null" }
-        // resolve implies within storage bounds & exists
-        val (fs, extPath) = storage.resolve(extensionRef)
-        val assetPath = fs.canonicalizeOrNull(
-            path = extPath / (uri.path ?: "").removePrefix("/"),
-            base = extPath,
-        )
-        checkNotNull(assetPath) {
-            "Calculated path '$assetPath' is not within extension directory"
+        val baseDir = checkNotNull(themeInfo.loadedDir) { "Loaded directory was null" }
+        val basePath = baseDir.canonicalPath
+        val canonicalFile = baseDir.subFile(uri.path).canonicalFile
+        val canonicalPath = canonicalFile.path
+        check(canonicalPath.startsWith(basePath)) {
+            "Calculated path '$canonicalPath' does not start with base path '$basePath'"
         }
-        check(fs.metadataOrNull(assetPath)?.isRegularFile == true) {
-            "Calculated path '$assetPath' is not a file"
+        check(canonicalFile.exists()) {
+            "Calculated path '$canonicalPath' does not exist"
         }
-        assetPath.toString()
+        check(canonicalFile.isFile()) {
+            "Calculated path '$canonicalPath' is not a file"
+        }
+        canonicalPath
     }.onFailure { exception ->
-        flogError { "FlorisAssetResolver failed to resolve URI '$uri'\n  error: ${exception.message}\n  with:  $theme" }
+        flogError { "FlorisAssetResolver failed to resolve URI '$uri'\n  error: ${exception.message}\n  with:  $themeInfo" }
     }
 }

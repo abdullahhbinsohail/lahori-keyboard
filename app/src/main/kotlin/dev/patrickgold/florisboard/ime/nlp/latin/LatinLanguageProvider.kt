@@ -23,6 +23,7 @@ package dev.patrickgold.florisboard.ime.nlp.latin
 import android.content.Context
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.ime.core.Subtype
+import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.nlp.SpellingProvider
 import dev.patrickgold.florisboard.ime.nlp.SpellingResult
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
@@ -31,7 +32,6 @@ import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.lib.devtools.flogError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.k3lp.runtime.K3Content
 import org.lahorikeyboard.nlp.LahoriEngine
 
 class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider {
@@ -84,20 +84,22 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
 
     override suspend fun suggest(
         subtype: Subtype,
-        content: K3Content,
+        content: EditorContent,
         maxCandidateCount: Int,
         allowPossiblyOffensive: Boolean,
         isPrivateSession: Boolean,
     ): List<SuggestionCandidate> {
         // isPrivateSession needs no special handling: this provider never learns from or stores input.
         val engine = engine ?: return emptyList()
-        val word = content.compositionText?.toString().orEmpty()
+        // Only the composing word: a tapped suggestion replaces exactly this region.
+        val word = content.composingText
         if (word.isBlank()) return emptyList()
         return engine.suggest(word, maxCandidateCount, allowPossiblyOffensive).map { s ->
             WordSuggestionCandidate(
                 text = s.text,
                 secondaryText = null,
                 confidence = s.confidence,
+                // Bold, and applied when space or punctuation is typed.
                 isEligibleForAutoCommit = s.autoCommit,
                 isEligibleForUserRemoval = s.kind != "typed",
                 sourceProvider = this@LatinLanguageProvider,
@@ -110,7 +112,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     }
 
     override suspend fun notifySuggestionReverted(subtype: Subtype, candidate: SuggestionCandidate) {
-        // Intentionally empty: reverted words are not recorded.
+        // Backspace right after an automatic fix: stop applying that word automatically until the
+        // keyboard restarts. Kept in memory only.
+        engine?.noAutoCommitForSession(candidate.text.toString())
     }
 
     override suspend fun removeSuggestion(subtype: Subtype, candidate: SuggestionCandidate): Boolean {

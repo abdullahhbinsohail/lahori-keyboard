@@ -16,7 +16,7 @@ An Android keyboard whose suggestions come from how people in Pakistan actually 
 
 "Close" is measured with Roman Urdu in mind. Dropped vowels (`kr`/`kar`), vowel swaps (`kia`/`kya`), doubled letters (`yar`/`yaar`), an extra `h` (`acha`/`achha`), `v`/`w` and `q`/`k` all count as small differences. Neighbouring keys count as smaller mistakes than distant ones.
 
-A **bold** suggestion means the keyboard is confident the word is a typo. In this version of FlorisBoard the bold word is applied with one tap; nothing is replaced automatically when you press space. That suits the brief: the keyboard suggests and you decide.
+A **bold** suggestion means the keyboard is confident the word is a typo. Pressing space (or punctuation) applies it. Bold fixes are rare by design: only for spellings not in the table, with one clear winner, never for all-caps or words with digits. If you backspace straight after an automatic fix, that word is never applied automatically again until the keyboard restarts (kept in memory only).
 
 ## How the pieces fit
 
@@ -42,7 +42,7 @@ test-round notes ──► testing/annoyance_log.csv ──► report.py ──�
 | `lahori/evidence/` | Generated round summaries and the list of fixed suggestions |
 | `.github/workflows/lahori-check.yml` | Runs all checks on every push |
 
-Other FlorisBoard changes: suggestions are on by default (`AppPrefs.kt`), the app is called **Lahori Keyboard** with its own app ID `io.github.lahorikeyboard` (so it installs next to real FlorisBoard), and the version is `0.1.0-round1`.
+Built on **FlorisBoard v0.5.2**, the last stable release. (FlorisBoard's newer development code is mid-rewrite and doesn't show suggestions.) Other FlorisBoard changes: suggestions are on by default (`AppPrefs.kt`), the app is called **Lahori Keyboard** with its own app ID `io.github.lahorikeyboard` (so it installs next to real FlorisBoard), and the version is `0.1.0-round1`.
 
 ## Everyday commands
 

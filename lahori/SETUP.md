@@ -1,26 +1,16 @@
 # Setup: GitHub, the frequency table, and building the app
 
-## 1. Put it on GitHub (dated commits from day one)
+## 1. The repo
 
-1. Sign in to GitHub and open `https://github.com/florisboard/florisboard` → **Fork**. Name it e.g. `lahori-keyboard`.
-2. Clone your fork and move to the FlorisBoard version these changes were made against:
-   ```
-   git clone https://github.com/YOUR-USERNAME/lahori-keyboard.git
-   cd lahori-keyboard
-   git checkout -b main-lahori d92cf48825ef2d751c751b7f1838af9f87603ffb
-   ```
-3. Apply the Lahori changes, either:
-   - **with the patch:** `git apply lahori-keyboard.patch`, or
-   - **with the zip:** unzip `lahori-keyboard-files.zip` into the folder and let it overwrite files. Then delete `app/src/main/assets/ime/dict/data.json` (FlorisBoard's old test word list, no longer used).
-4. Set your name for commits, then make the first commit:
-   ```
-   git config user.name "Your Name"
-   git config user.email "you@example.com"
-   git add -A
-   git commit -m "Add Lahori suggestion engine, dictionary pipeline and test kit"
-   git push -u origin main-lahori
-   ```
-5. On GitHub: **Settings → General → Default branch → `main-lahori`**. Under **Actions**, allow workflows. From now on each push runs two checks: "Lahori checks" (dictionary, retests, privacy) and "FlorisBoard CI" (builds the whole app). A green tick on both means the app compiles and every promise still holds.
+The project lives at **github.com/abdullahhbinsohail/lahori-keyboard**, branch `main-lahori` (the default). It's FlorisBoard **v0.5.2** (the last stable release) plus the Lahori changes. Each push runs two checks: "Lahori checks" (dictionary, retests, privacy) and "FlorisBoard CI" (builds the whole app). A green tick on both means the app compiles and every promise still holds.
+
+To work on it on your laptop:
+```
+git clone https://github.com/abdullahhbinsohail/lahori-keyboard.git
+cd lahori-keyboard
+git config user.name "Your Name"
+git config user.email "you@example.com"
+```
 
 **Commit little and often.** The dates are your evidence. Useful milestones:
 

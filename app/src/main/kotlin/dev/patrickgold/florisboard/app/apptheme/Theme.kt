@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021-2026 The FlorisBoard Contributors
+ * Copyright (C) 2021-2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,44 +26,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.materialkolor.PaletteStyle
-import com.materialkolor.dynamiccolor.ColorSpec
 import dev.patrickgold.florisboard.app.AppTheme
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
-import dev.patrickgold.jetpref.datastore.model.collectAsState
-import org.florisboard.lib.snygg.color.neutralDynamicColorScheme
-import org.florisboard.lib.snygg.color.systemAccentOrDefault
+import dev.patrickgold.jetpref.datastore.model.observeAsState
+import org.florisboard.lib.color.neutralDynamicColorScheme
+import org.florisboard.lib.color.systemAccentOrDefault
+
 
 @Composable
 fun getColorScheme(
     theme: AppTheme,
 ): ColorScheme {
     val prefs by FlorisPreferenceStore
-    val accentColor by prefs.other.accentColor.collectAsState()
-    val seedColor = systemAccentOrDefault(accentColor)
-    val isDark = theme.isDark || theme.isAuto && isSystemInDarkTheme()
-    val isAmoled = theme.isAmoled && isDark
+    val accentColor by prefs.other.accentColor.observeAsState()
 
-    return neutralDynamicColorScheme(
-        primary = seedColor,
-        isDark = isDark,
-        isAmoled = theme.isAmoled,
-        style = PaletteStyle.TonalSpot,
-        specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        modifyColorScheme = { scheme ->
-            scheme.copy(
-                surfaceContainer = when {
-                    isAmoled -> Color.Black
-                    else -> scheme.surfaceContainer
-                },
-                surface = when {
-                    isAmoled -> scheme.surfaceContainer
-                    isDark -> scheme.surfaceContainerHighest
-                    else -> scheme.surface
-                },
+    val seedColor = systemAccentOrDefault(accentColor)
+
+    return when (theme) {
+        AppTheme.AUTO, AppTheme.AUTO_AMOLED -> {
+            neutralDynamicColorScheme(
+                primary = seedColor,
+                isDark = isSystemInDarkTheme(),
+                isAmoled = theme == AppTheme.AUTO_AMOLED,
             )
         }
-    )
+
+        AppTheme.DARK, AppTheme.LIGHT -> {
+            neutralDynamicColorScheme(primary = seedColor, isDark = theme == AppTheme.DARK)
+        }
+
+        AppTheme.AMOLED_DARK -> {
+            neutralDynamicColorScheme(primary = seedColor, isDark = true, isAmoled = true)
+        }
+    }
+}
+
+fun ColorScheme.amoled(): ColorScheme {
+    return this.copy(background = Color.Black, surface = Color.Black)
 }
 
 @Composable
@@ -71,9 +70,14 @@ fun FlorisAppTheme(
     theme: AppTheme,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = getColorScheme(theme = theme)
+    val colors = getColorScheme(theme = theme)
 
-    val darkTheme = theme.isDark || theme.isAuto && isSystemInDarkTheme()
+    val darkTheme =
+        theme == AppTheme.DARK
+            || theme == AppTheme.AMOLED_DARK
+            || (theme == AppTheme.AUTO && isSystemInDarkTheme())
+            || (theme == AppTheme.AUTO_AMOLED && isSystemInDarkTheme())
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -83,7 +87,7 @@ fun FlorisAppTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = colors,
         typography = Typography,
         content = content,
     )

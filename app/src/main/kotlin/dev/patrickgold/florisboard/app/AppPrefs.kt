@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021-2026 The FlorisBoard Contributors
+ * Copyright (C) 2021-2025 The FlorisBoard Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,40 +17,47 @@
 package dev.patrickgold.florisboard.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import dev.patrickgold.florisboard.app.settings.theme.ColorPreferenceSerializer
 import dev.patrickgold.florisboard.app.settings.theme.DisplayKbdAfterDialogs
 import dev.patrickgold.florisboard.app.settings.theme.SnyggLevel
+import dev.patrickgold.florisboard.app.setup.NotificationPermissionState
 import dev.patrickgold.florisboard.ime.clipboard.CLIPBOARD_HISTORY_NUM_GRID_COLUMNS_AUTO
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardSyncBehavior
 import dev.patrickgold.florisboard.ime.core.DisplayLanguageNamesIn
 import dev.patrickgold.florisboard.ime.core.Subtype
-import dev.patrickgold.florisboard.ime.extension.ExtensionComponentName
-import dev.patrickgold.florisboard.ime.extension.extCoreTheme
+import dev.patrickgold.florisboard.ime.input.CapitalizationBehavior
+import dev.patrickgold.florisboard.ime.input.HapticVibrationMode
+import dev.patrickgold.florisboard.ime.input.InputFeedbackActivationMode
 import dev.patrickgold.florisboard.ime.keyboard.IncognitoMode
 import dev.patrickgold.florisboard.ime.keyboard.SpaceBarMode
-import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
-import dev.patrickgold.florisboard.ime.keyboard3.interaction.InteractionTimingOptions
-import dev.patrickgold.florisboard.ime.keyboard3.touch.FnKeyAction
-import dev.patrickgold.florisboard.ime.keyboard3.touch.FnKeyArrangement
-import dev.patrickgold.florisboard.ime.keyboard3.touch.ShiftKeyBehavior
-import dev.patrickgold.florisboard.ime.keyboard3.touch.TouchModelOptions
 import dev.patrickgold.florisboard.ime.landscapeinput.LandscapeInputUiMode
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiHairStyle
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiHistory
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSkinTone
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.ime.nlp.SpellingLanguageMode
+import dev.patrickgold.florisboard.ime.onehanded.OneHandedMode
 import dev.patrickgold.florisboard.ime.smartbar.CandidatesDisplayMode
 import dev.patrickgold.florisboard.ime.smartbar.ExtendedActionsPlacement
 import dev.patrickgold.florisboard.ime.smartbar.IncognitoDisplayMode
 import dev.patrickgold.florisboard.ime.smartbar.SmartbarLayout
+import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickAction
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionArrangement
 import dev.patrickgold.florisboard.ime.smartbar.quickaction.QuickActionJsonConfig
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
-import dev.patrickgold.florisboard.ime.theme.PreferredThemeMode
-import dev.patrickgold.florisboard.ime.window.ImeWindowConfig
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
+import dev.patrickgold.florisboard.ime.text.key.KeyHintConfiguration
+import dev.patrickgold.florisboard.ime.text.key.KeyHintMode
+import dev.patrickgold.florisboard.ime.text.key.UtilityKeyAction
+import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
+import dev.patrickgold.florisboard.ime.theme.ThemeMode
+import dev.patrickgold.florisboard.ime.theme.extCoreTheme
+import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
+import dev.patrickgold.florisboard.lib.observeAsTransformingState
+import dev.patrickgold.florisboard.lib.util.VersionName
 import dev.patrickgold.jetpref.datastore.annotations.Preferences
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
 import dev.patrickgold.jetpref.datastore.model.LocalTime
@@ -58,9 +65,12 @@ import dev.patrickgold.jetpref.datastore.model.PreferenceData
 import dev.patrickgold.jetpref.datastore.model.PreferenceMigrationEntry
 import dev.patrickgold.jetpref.datastore.model.PreferenceModel
 import dev.patrickgold.jetpref.datastore.model.PreferenceType
+import dev.patrickgold.jetpref.datastore.model.observeAsState
 import dev.patrickgold.jetpref.material.ui.ColorRepresentation
 import kotlinx.serialization.json.Json
+import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.android.isOrientationPortrait
+import org.florisboard.lib.color.DEFAULT_GREEN
 
 val FlorisPreferenceStore = jetprefDataStoreOf(FlorisPreferenceModel::class)
 
@@ -129,10 +139,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "clipboard__history_auto_clean_sensitive_after",
             default = 20,
         )
-        val historyShowSensitiveEnabled = boolean(
-            key = "clipboard__history_show_sensitive_enabled",
-            default = false,
-        )
         val historySizeLimitEnabled = boolean(
             key = "clipboard__history_size_limit_enabled",
             default = true,
@@ -157,6 +163,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
 
     val correction = Correction()
     inner class Correction {
+        val autoCapitalization = boolean(
+            key = "correction__auto_capitalization",
+            default = true,
+        )
         val autoSpacePunctuation = boolean(
             key = "correction__auto_space_punctuation",
             default = false,
@@ -164,6 +174,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val doubleSpacePeriod = boolean(
             key = "correction__double_space_period",
             default = true,
+        )
+        val rememberCapsLockState = boolean(
+            key = "correction__remember_caps_lock_state",
+            default = false,
         )
     }
 
@@ -195,10 +209,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val showDragAndDropHelpers = boolean(
             key = "devtools__show_drag_and_drop_helpers",
-            default = false,
-        )
-        val showWindowResizeHandleBoundaries = boolean(
-            key = "devtools__show_window_resize_handle_boundaries",
             default = false,
         )
     }
@@ -273,11 +283,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val suggestionCandidateMaxCount = int(
             key = "emoji__suggestion_candidate_max_count",
             default = 5,
-        )
-        // TODO remove with emoji search PR!
-        val experimentalEmojiSearchEnabled = boolean(
-            key = "emoji__experimental_emoji_search_enabled",
-            default = false,
         )
     }
 
@@ -367,6 +372,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "input_feedback__audio_enabled",
             default = true,
         )
+        val audioActivationMode = enum(
+            key = "input_feedback__audio_activation_mode",
+            default = InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS,
+        )
         val audioVolume = int(
             key = "input_feedback__audio_volume",
             default = 50,
@@ -396,6 +405,22 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "input_feedback__haptic_enabled",
             default = true,
         )
+        val hapticActivationMode = enum(
+            key = "input_feedback__haptic_activation_mode",
+            default = InputFeedbackActivationMode.RESPECT_SYSTEM_SETTINGS,
+        )
+        val hapticVibrationMode = enum(
+            key = "input_feedback__haptic_vibration_mode",
+            default = HapticVibrationMode.USE_VIBRATOR_DIRECTLY,
+        )
+        val hapticVibrationDuration = int(
+            key = "input_feedback__haptic_vibration_duration",
+            default = 50,
+        )
+        val hapticVibrationStrength = int(
+            key = "input_feedback__haptic_vibration_strength",
+            default = 50,
+        )
         val hapticFeatKeyPress = boolean(
             key = "input_feedback__haptic_feat_key_press",
             default = true,
@@ -418,20 +443,71 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
     }
 
+    val internal = Internal()
+    inner class Internal {
+        val homeIsBetaToolboxCollapsed = boolean(
+            key = "internal__home_is_beta_toolbox_collapsed_040a01",
+            default = false,
+        )
+        val isImeSetUp = boolean(
+            key = "internal__is_ime_set_up",
+            default = false,
+        )
+        val versionOnInstall = string(
+            key = "internal__version_on_install",
+            default = VersionName.DEFAULT_RAW,
+        )
+        val versionLastUse = string(
+            key = "internal__version_last_use",
+            default = VersionName.DEFAULT_RAW,
+        )
+        val versionLastChangelog = string(
+            key = "internal__version_last_changelog",
+            default = VersionName.DEFAULT_RAW,
+        )
+        val notificationPermissionState = enum(
+            key = "internal__notification_permission_state",
+            default = NotificationPermissionState.NOT_SET,
+        )
+    }
+
     val keyboard = Keyboard()
     inner class Keyboard {
-        val windowConfig = custom(
-            key = "keyboard__window_config",
-            default = emptyMap(),
-            serializer = ImeWindowConfig.ByTypeSerializer,
-        )
         val numberRow = boolean(
             key = "keyboard__number_row",
             default = false,
         )
+        val hintedNumberRowEnabled = boolean(
+            key = "keyboard__hinted_number_row_enabled",
+            default = true,
+        )
+        val hintedNumberRowMode = enum(
+            key = "keyboard__hinted_number_row_mode",
+            default = KeyHintMode.SMART_PRIORITY,
+        )
+        val hintedSymbolsEnabled = boolean(
+            key = "keyboard__hinted_symbols_enabled",
+            default = true,
+        )
+        val hintedSymbolsMode = enum(
+            key = "keyboard__hinted_symbols_mode",
+            default = KeyHintMode.SMART_PRIORITY,
+        )
+        val utilityKeyEnabled = boolean(
+            key = "keyboard__utility_key_enabled",
+            default = true,
+        )
+        val utilityKeyAction = enum(
+            key = "keyboard__utility_key_action",
+            default = UtilityKeyAction.DYNAMIC_SWITCH_LANGUAGE_EMOJIS,
+        )
         val spaceBarMode = enum(
             key = "keyboard__space_bar_display_mode",
             default = SpaceBarMode.CURRENT_LANGUAGE,
+        )
+        val capitalizationBehavior = enum(
+            key = "keyboard__capitalization_behavior",
+            default = CapitalizationBehavior.CAPSLOCK_BY_DOUBLE_TAP,
         )
         val fontSizeMultiplierPortrait = int(
             key = "keyboard__font_size_multiplier_portrait",
@@ -441,21 +517,57 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "keyboard__font_size_multiplier_landscape",
             default = 100,
         )
+        val oneHandedMode = enum(
+            key = "keyboard__one_handed_mode",
+            default = OneHandedMode.END,
+        )
+        val oneHandedModeEnabled = boolean(
+            key = "keyboard__one_handed_mode_enabled",
+            default = false,
+        )
+        val oneHandedModeScaleFactor = int(
+            key = "keyboard__one_handed_mode_scale_factor",
+            default = 87,
+        )
         val landscapeInputUiMode = enum(
             key = "keyboard__landscape_input_ui_mode",
             default = LandscapeInputUiMode.DYNAMICALLY_SHOW,
         )
-        val keySpacingVertical = int(
-            key = "keyboard__key_spacing_vertical",
+        val heightFactorPortrait = int(
+            key = "keyboard__height_factor_portrait",
             default = 100,
         )
-        val keySpacingHorizontal = int(
-            key = "keyboard__key_spacing_horizontal",
+        val heightFactorLandscape = int(
+            key = "keyboard__height_factor_landscape",
             default = 100,
+        )
+        val keySpacingVertical = float(
+            key = "keyboard__key_spacing_vertical",
+            default = 5.0f,
+        )
+        val keySpacingHorizontal = float(
+            key = "keyboard__key_spacing_horizontal",
+            default = 2.0f,
+        )
+        val bottomOffsetPortrait = int(
+            key = "keyboard__bottom_offset_portrait",
+            default = 0,
+        )
+        val bottomOffsetLandscape = int(
+            key = "keyboard__bottom_offset_landscape",
+            default = 0,
         )
         val popupEnabled = boolean(
             key = "keyboard__popup_enabled",
             default = true,
+        )
+        val mergeHintPopupsEnabled = boolean(
+            key = "keyboard__merge_hint_popups_enabled",
+            default = false,
+        )
+        val longPressDelay = int(
+            key = "keyboard__long_press_delay",
+            default = 300,
         )
         val spaceBarSwitchesToCharacters = boolean(
             key = "keyboard__space_bar_switches_to_characters",
@@ -466,54 +578,37 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = IncognitoDisplayMode.DISPLAY_BEHIND_KEYBOARD,
         )
 
-        val fnKeyEnabled = boolean(
-            key = "keyboard__fn_key_enabled",
-            default = TouchModelOptions.Default.fnKeyEnabled,
-        )
-        val fnKeyArrangement = custom(
-            key = "keyboard__fn_key_arrangement",
-            default = TouchModelOptions.Default.fnKeyArrangement,
-            serializer = FnKeyArrangement.Serializer,
-        )
+        fun keyHintConfiguration(): KeyHintConfiguration {
+            return KeyHintConfiguration(
+                numberHintMode = when {
+                    hintedNumberRowEnabled.get() -> hintedNumberRowMode.get()
+                    else -> KeyHintMode.DISABLED
+                },
+                symbolHintMode = when {
+                    hintedSymbolsEnabled.get() -> hintedSymbolsMode.get()
+                    else -> KeyHintMode.DISABLED
+                },
+                mergeHintPopups = mergeHintPopupsEnabled.get(),
+            )
+        }
 
-        val longPressTimeoutUseSystem = boolean(
-            key = "keyboard__long_press_timeout_use_system",
-            default = true,
-        )
-        val longPressTimeout = int(
-            key = "keyboard__long_press_timeout",
-            default = InteractionTimingOptions.Default.longPressTimeout.inWholeMilliseconds.toInt(),
-        )
-        val longPressKeyHintEnabled = boolean(
-            key = "keyboard__long_press_key_hint_enabled",
-            default = TouchModelOptions.Default.longPressKeyHintEnabled,
-        )
-        val longPressKeyHintPlacement = enum(
-            key = "keyboard__long_press_key_hint_placement",
-            default = TouchModelOptions.Default.longPressKeyHintPlacement,
-        )
-
-        val multiTapTimeoutUseSystem = boolean(
-            key = "keyboard__multi_tap_timeout_use_system",
-            default = true,
-        )
-        val multiTapTimeout = int(
-            key = "keyboard__multi_tap_timeout",
-            default = InteractionTimingOptions.Default.multiTapTimeout.inWholeMilliseconds.toInt(),
-        )
-        val multiTapHighlightEnabled = boolean(
-            key = "keyboard__multi_tap_highlight_enabled",
-            default = TouchModelOptions.Default.multiTapHighlightEnabled,
-        )
-
-        val flickKeyHintEnabled = boolean(
-            key = "keyboard__flick_key_hint_enabled",
-            default = TouchModelOptions.Default.flickKeyHintEnabled,
-        )
-        val flickKeyHintPlacement = enum(
-            key = "keyboard__flick_key_hint_placement",
-            default = TouchModelOptions.Default.flickKeyHintPlacement,
-        )
+        @Composable
+        fun fontSizeMultiplier(): Float {
+            val configuration = LocalConfiguration.current
+            val oneHandedModeEnabled by oneHandedModeEnabled.observeAsState()
+            val oneHandedModeFactor by oneHandedModeScaleFactor.observeAsTransformingState { it / 100.0f }
+            val fontSizeMultiplierBase by if (configuration.isOrientationPortrait()) {
+                fontSizeMultiplierPortrait
+            } else {
+                fontSizeMultiplierLandscape
+            }.observeAsTransformingState { it / 100.0f }
+            val fontSizeMultiplier = fontSizeMultiplierBase * if (oneHandedModeEnabled && configuration.isOrientationPortrait()) {
+                oneHandedModeFactor
+            } else {
+                1.0f
+            }
+            return fontSizeMultiplier
+        }
     }
 
     val localization = Localization()
@@ -544,7 +639,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val accentColor = custom(
             key = "other__accent_color",
-            default = Color.Unspecified,
+            default = when (AndroidVersion.ATLEAST_API31_S) {
+                true -> Color.Unspecified
+                false -> DEFAULT_GREEN
+            },
             serializer = ColorPreferenceSerializer,
         )
         val settingsLanguage = string(
@@ -657,7 +755,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
     inner class Theme {
         val mode = enum(
             key = "theme__mode",
-            default = PreferredThemeMode.FOLLOW_SYSTEM,
+            default = ThemeMode.FOLLOW_SYSTEM,
         )
         val dayThemeId = custom(
             key = "theme__day_theme_id",
@@ -671,7 +769,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         )
         val accentColor = custom(
             key = "theme__accent_color",
-            default = Color.Unspecified,
+            default = when (AndroidVersion.ATLEAST_API31_S) {
+                true -> Color.Unspecified
+                false -> DEFAULT_GREEN
+            },
             serializer = ColorPreferenceSerializer,
         )
         val sunriseTime = localTime(
@@ -693,22 +794,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val editorLevel = enum(
             key = "theme__editor_level",
             default = SnyggLevel.ADVANCED,
-        )
-    }
-
-    val typing = Typing()
-    inner class Typing {
-        val autoCapitalization = boolean(
-            key = "typing__auto_capitalization",
-            default = true,
-        )
-        val rememberCapsLockState = boolean(
-            key = "typing__remember_caps_lock_state",
-            default = false,
-        )
-        val shiftKeyBehavior = enum(
-            key = "typing__shift_key_behavior",
-            default = ShiftKeyBehavior.CAPSLOCK_BY_DOUBLE_TAP,
         )
     }
 
@@ -766,18 +851,35 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
                     entry.keepAsIs()
                 }
             }
-
-            // Migrate quick actions to K3Descriptors and insert missing actions
-            // Keep migration rule until: forever
             "smartbar__action_arrangement" -> {
-                val arrangement = QuickActionJsonConfig.decodeFromString<QuickActionArrangement>(entry.rawValue)
-                var newArrangement = arrangement.migrateToK3Descriptors()
-                QuickActionArrangement.Default.forEach { defaultAction ->
-                    if (defaultAction !in newArrangement) {
-                        newArrangement = newArrangement.copy(
-                            dynamicActions = newArrangement.dynamicActions.plus(defaultAction),
-                        )
+                fun migrateAction(action: QuickAction): QuickAction {
+                    return if (action is QuickAction.InsertKey && action.data.code == KeyCode.COMPACT_LAYOUT_TO_RIGHT) {
+                        action.copy(TextKeyData.TOGGLE_COMPACT_LAYOUT)
+                    } else {
+                        action
                     }
+                }
+
+                val arrangement = QuickActionJsonConfig.decodeFromString<QuickActionArrangement>(entry.rawValue)
+                var newArrangement = arrangement.copy(
+                    stickyAction = arrangement.stickyAction?.let{ migrateAction(it) },
+                    dynamicActions = arrangement.dynamicActions.map { migrateAction(it) },
+                    hiddenActions = arrangement.hiddenActions.map { migrateAction(it) },
+                )
+                if (QuickAction.InsertKey(TextKeyData.LANGUAGE_SWITCH) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.LANGUAGE_SWITCH))
+                    )
+                }
+                if (QuickAction.InsertKey(TextKeyData.FORWARD_DELETE) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.FORWARD_DELETE))
+                    )
+                }
+                if (QuickAction.InsertKey(TextKeyData.IME_HIDE_UI) !in newArrangement) {
+                    newArrangement = newArrangement.copy(
+                        dynamicActions = newArrangement.dynamicActions.plus(QuickAction.InsertKey(TextKeyData.IME_HIDE_UI))
+                    )
                 }
                 val json = QuickActionJsonConfig.encodeToString(newArrangement.distinct())
                 entry.transform(rawValue = json)
@@ -834,63 +936,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             }
             "clipboard__clear_primary_clip_deletes_last_item" -> {
                 entry.transform(key = "clipboard__clear_primary_clip_affects_history_if_unpinned")
-            }
-
-            // Migrate key spacing rules
-            // Keep migration rules until: 0.8 dev cycle
-            "keyboard__key_spacing_horizontal" -> {
-                if (entry.type.isFloat()) {
-                    entry.reset()
-                } else {
-                    entry.keepAsIs()
-                }
-            }
-            "keyboard__key_spacing_vertical" -> {
-                if (entry.type.isFloat()) {
-                    entry.reset()
-                } else {
-                    entry.keepAsIs()
-                }
-            }
-
-            // Migrate utility key -> fn key
-            // Keep migration rules until: 0.8 dev cycle
-            "keyboard__utility_key_enabled" -> {
-                entry.transform(key = "keyboard__fn_key_enabled")
-            }
-            "keyboard__utility_key_action" -> {
-                entry.transform(
-                    key = "keyboard__fn_key_arrangement",
-                    rawValue = let {
-                        val fnKey = FnKeyArrangement(
-                            simpleAction = FnKeyAction(when (entry.rawValue) {
-                                "SWITCH_TO_EMOJIS" -> ImeActions.ShowMediaPanel
-                                "SWITCH_KEYBOARD_APP" -> ImeActions.SwitchToNextInputMethod
-                                else -> ImeActions.SwitchToNextSubtype
-                            }),
-                            longPressActions = FnKeyArrangement.Default.longPressActions,
-                        )
-                        Json.encodeToString(fnKey)
-                    },
-                )
-            }
-
-            // Migrate long press delay name
-            // Keep migration rules until: 0.8 dev cycle
-            "keyboard__long_press_delay" -> {
-                entry.transform(key = "keyboard__long_press_timeout")
-            }
-
-            // Migrate shift/caps-related prefs to typing
-            // Keep migration rules until: 0.8 dev cycle
-            "correction__auto_capitalization" -> {
-                entry.transform(key = "typing__auto_capitalization")
-            }
-            "correction__remember_caps_lock_state" -> {
-                entry.transform(key = "typing__remember_caps_lock_state")
-            }
-            "keyboard__capitalization_behavior" -> {
-                entry.transform(key = "typing__shift_key_behavior")
             }
 
             // Default: keep entry

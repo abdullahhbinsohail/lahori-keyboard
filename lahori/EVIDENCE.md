@@ -12,4 +12,4 @@ Each point of the project brief, and where its evidence lives.
 | One-page install guide | `release/INSTALL.md` (also as a shareable doc / PDF) | The file and its commit history |
 | Ask users before collecting any feedback | `testing/consent.md` read and ticked before every session; consent is the feedback form's first question | Ticked consent boxes on the sheets; form structure in `release/feedback_form.md` |
 | Never collect what they type | No INTERNET permission; engine and provider never log, store or send input (`check.py` enforces it); tasks typed in a notes app, not real chats; words noted only with permission | `check.py` "Privacy checks" output; the commit removing FlorisBoard's debug logging of suggestions |
-| Code on GitHub with dated commits | Fork of FlorisBoard with commits for each milestone | Commit history, tags, Actions run history |
+| Code on GitHub with dated commits | Fork of FlorisBoard (built on v0.5.2) with commits for each milestone | Commit history, tags, Actions run history |

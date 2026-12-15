@@ -111,6 +111,7 @@ public final class LahoriEngine {
     private final Map<String, String> meta = new LinkedHashMap<String, String>();
     private final List<String> loadWarnings = new ArrayList<String>();
     private final Set<String> sessionRemoved = Collections.synchronizedSet(new HashSet<String>());
+    private final Set<String> sessionNoAuto = Collections.synchronizedSet(new HashSet<String>());
     private boolean autocorrectOn = true;
     private long minAutoCount = 1;
     private double logMax = 1.0;
@@ -260,6 +261,14 @@ public final class LahoriEngine {
     /** Hide a suggestion until the keyboard restarts (long-press "remove"). Not saved anywhere. */
     public void removeForSession(String word) {
         sessionRemoved.add(norm(word));
+    }
+
+    /**
+     * The user deleted a fix the keyboard had just applied automatically: never apply this word
+     * automatically again until the keyboard restarts. Still offered in the bar. Not saved anywhere.
+     */
+    public void noAutoCommitForSession(String word) {
+        sessionNoAuto.add(norm(word));
     }
 
     /**
@@ -445,7 +454,7 @@ public final class LahoriEngine {
         if (k.length() < 3 || hasDigit(k) || isAllCaps(raw)) return false;
         Fix best = fixes.get(0);
         if (best.dist > 1.0 || best.entry.count < minAutoCount) return false;
-        if (noAutoFrom.contains(k) || noAutoTo.contains(best.entry.key)
+        if (noAutoFrom.contains(k) || noAutoTo.contains(best.entry.key) || sessionNoAuto.contains(best.entry.key)
             || noAutoPairs.contains(k + "\t" + best.entry.key)) {
             return false;
         }

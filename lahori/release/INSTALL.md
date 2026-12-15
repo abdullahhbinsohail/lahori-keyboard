@@ -26,7 +26,8 @@ Open this link on your phone and download the newest `.apk` file:
 ## 4. Use it
 
 - Type the way you text. `kia`, `kya` and `kiya` are all fine; the keyboard keeps your spelling.
-- Tap a word in the bar above the keys to use it. A **bold** word is a likely fix for a typo.
+- Tap a word in the bar above the keys to use it.
+- A **bold** word is a likely fix for a typo and replaces your word when you press space. If it was wrong, delete it and retype: the keyboard won't auto-fix to that word again until it restarts.
 - **Long-press** a suggestion to hide it until the keyboard restarts.
 - Switch back to your old keyboard any time with the keyboard icon at the bottom of the screen.
 
