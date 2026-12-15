@@ -1,0 +1,26 @@
+case_id,fix_id,typed,expect,value,note
+B01,base,hai,known,,Roman Urdu word is correct as typed
+B02,base,hai,no_autocorrect,,never turned into English 'hi'
+B03,base,main,known,,'main' is Urdu and English
+B04,base,kr,known,,Lahori short form is correct
+B05,base,kr,no_autocorrect,,never forced to 'kar'
+B06,base,kia,first,kia,typed variant stays first (not replaced by 'kya')
+B07,base,nai,first,nai,typed variant stays first
+B08,base,tusi,known,,Punjabi word is correct as typed
+B09,base,oye,no_autocorrect,,Punjabi word not corrected
+B10,base,bht,first,bht,short form stays
+B11,base,Kia,first,Kia,capital letter kept
+B12,base,ach,suggests,acha,completion of a Roman Urdu word
+B13,base,assignmnet,suggests,assignment,English typo gets a fix
+B14,base,assignmnet,autocorrects_to,assignment,clear English typo is marked bold
+B15,base,achhaa,suggests,acha,unknown spelling gets the common spelling
+B16,base,theekk,suggests,theek,doubled letter fixed
+B17,base,LOL,no_autocorrect,,all-caps word not auto-fixed
+B18,base,ghr,first,ghr,real short form (seen 39x) kept as typed
+B19,base,teh,suggests,the,typo that is also the start of longer words still gets a fix
+B20,base,teh,no_autocorrect,,nothing bold while they may still be typing
+B21,base,nhi,first,nhi,common Lahori short form kept
+B22,base,bohatt,autocorrects_to,bohat,clear Roman Urdu typo is marked bold
+B23,base,kithay,known,,Punjabi spelling known
+B24,base,bc,suggests,bchy,offensive filter does not hide normal completions
+B25,base,b,not_suggests,bc,offensive word never offered as a completion

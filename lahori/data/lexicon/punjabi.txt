@@ -1,0 +1,67 @@
+# Punjabi words written in Roman script. "both" = also used in Roman Urdu.
+tusi
+tussi
+assi
+asi
+sanu
+saanu
+tenu
+tainu
+menu
+mainu
+kithe
+kithay
+kitthe
+kida
+kiddan
+kidda
+changa
+changi
+paaji
+paji
+praa
+pra
+vich
+nal
+naal
+honda
+hondi
+honde
+karda
+kardi
+karde
+kuj
+kujh
+oye both
+hun both
+aa both
+ae both
+ni both
+nai both
+ve
+vi
+jaanda
+janda
+dasso
+daso
+sohna
+sohni
+kudi
+munda
+pind
+bebe
+veer
+gal
+gallan
+hor
+kiwen
+kiven
+kinna
+kinne
+ithe
+othe
+edda
+odda
+aidan
+oddan
+chalo both

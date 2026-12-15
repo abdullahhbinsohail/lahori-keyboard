@@ -1,0 +1,14 @@
+# Not words: web leftovers and noise. Never in the dictionary.
+amp
+quot
+nbsp
+http
+https
+www
+com
+pk
+eee
+ul
+nd
+rd
+th
