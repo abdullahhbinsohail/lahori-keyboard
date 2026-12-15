@@ -63,7 +63,8 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "dev.patrickgold.florisboard"
+        // Lahori Keyboard: own app ID, so it installs next to (and is never confused with) official FlorisBoard.
+        applicationId = "io.github.lahorikeyboard"
         minSdk = providers.gradleProperty("projectMinSdk").get().toInt()
         targetSdk = providers.gradleProperty("projectTargetSdk").get().toInt()
         versionCode = providers.gradleProperty("projectVersionCode").get().toInt()
