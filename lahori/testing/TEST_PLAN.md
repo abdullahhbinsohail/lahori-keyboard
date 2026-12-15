@@ -13,7 +13,7 @@
 
 New testers find new problems; returning testers tell you whether the old ones are really gone. One code per person for the whole project: a returning tester keeps their code. If you prefer the same 24 people in all three rounds, keep their codes and change only the round number.
 
-Write the **key that links codes to names** on one separate sheet, keep it offline, and don't put it in GitHub. Destroy it when the project is graded.
+Write the **key that links codes to names** on one separate sheet, keep it offline, and don't put it in GitHub. Destroy it after round 3 (keep it until then, so people can ask for their notes to be removed).
 
 ## One session (about 15 minutes per tester)
 

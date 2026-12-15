@@ -18,7 +18,7 @@ Read this before we start. You can stop at any time without giving a reason.
 - recordings, photos or screenshots of your screen
 - anything from the keyboard itself: it has no internet permission and keeps no record of what you type
 
-**Where it goes.** Notes are stored by code in my project's GitHub repository, which other people may read. The sheet that links codes to names stays offline and is destroyed after grading. If you want your notes removed, tell me your code before the project is submitted and I'll delete them.
+**Where it goes.** Notes are stored by code in my project's GitHub repository, which other people may read. The sheet that links codes to names stays offline and is destroyed after the third test round. If you want your notes removed, tell me your code at any time and I'll delete them.
 
 **Your phone.** If you install the keyboard on your own phone, you can uninstall it at any time (Settings → Apps → Apni Boli → Uninstall).
 

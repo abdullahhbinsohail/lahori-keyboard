@@ -6,7 +6,7 @@ Form settings: **do not collect email addresses**, don't require sign-in, and tu
 
 **Section 1: Consent** (required)
 
-> This form asks about your experience with Apni Boli. It is optional and anonymous: it does not record your name or email. Please don't paste messages you've sent to anyone; describe the problem instead, or give the single word involved. Answers are summarised in a school project on GitHub; individual answers are not published with any identifying details. You can skip any question.
+> This form asks about your experience with Apni Boli. It is optional and anonymous: it does not record your name or email. Please don't paste messages you've sent to anyone; describe the problem instead, or give the single word involved. Answers are used to improve Apni Boli and are summarised on its public GitHub page; individual answers are not published with any identifying details. You can skip any question.
 
 Do you agree to share feedback on these terms?
 - Yes, continue → Section 2
