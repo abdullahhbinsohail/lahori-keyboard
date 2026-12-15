@@ -40,6 +40,6 @@ Open this link on your phone and download the newest `.apk` file:
 
 ## Feedback (optional)
 
-Tell me what annoyed you: **`YOUR FEEDBACK FORM LINK`**. The form asks for your consent first and never asks for anything you typed in your own messages.
+Tell me what annoyed you: **https://docs.google.com/forms/d/e/1FAIpQLScpVQxyL2pNPDURlCd1pdyQxj3Oobe0hxgcXCw9LzOpYqLl8Q/viewform**. The form asks for your consent first and never asks for anything you typed in your own messages.
 
 Source code: `github.com/abdullahhbinsohail/lahori-keyboard`. Based on FlorisBoard (Apache 2.0), not an official FlorisBoard release.
