@@ -7,7 +7,7 @@ A free Android keyboard that suggests the spellings people in Lahore actually us
 ## 1. Download
 
 Open this link on your phone and download the newest `.apk` file:
-**`https://github.com/YOUR-USERNAME/YOUR-REPO/releases/latest`**
+**`https://github.com/abdullahhbinsohail/lahori-keyboard/releases/latest`**
 *(or scan the QR code on the poster)*
 
 ## 2. Install
@@ -39,4 +39,4 @@ Open this link on your phone and download the newest `.apk` file:
 
 Tell me what annoyed you: **`YOUR FEEDBACK FORM LINK`**. The form asks for your consent first and never asks for anything you typed in your own messages.
 
-Source code: `github.com/YOUR-USERNAME/YOUR-REPO`. Based on FlorisBoard (Apache 2.0), not an official FlorisBoard release.
+Source code: `github.com/abdullahhbinsohail/lahori-keyboard`. Based on FlorisBoard (Apache 2.0), not an official FlorisBoard release.
