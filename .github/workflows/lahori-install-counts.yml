@@ -1,0 +1,31 @@
+# Lahori Keyboard: every Monday, record how many times each released APK was downloaded.
+# The commit it makes carries GitHub's timestamp, so the history is dated evidence.
+name: Lahori install counts
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC (08:17 in Lahore)
+  workflow_dispatch:        # or run it by hand: Actions → Lahori install counts → Run workflow
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch download counts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python lahori/tools/install_counts.py
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lahori/evidence/
+          git diff --cached --quiet || git commit -m "Install counts: $(date -u +%F)"
+          git push

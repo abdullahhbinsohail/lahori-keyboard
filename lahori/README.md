@@ -39,7 +39,8 @@ test-round notes ──► testing/annoyance_log.csv ──► report.py ──�
 | `lahori/tools/` | `make_table_from_corpus.py`, `build_dictionary.py`, `check.py`, `report.py` |
 | `lahori/testing/` | Test plan, consent sheet, typing tasks, observation sheet, annoyance log |
 | `lahori/release/` | One-page install guide, feedback form, release checklist |
-| `lahori/evidence/` | Generated round summaries and the list of fixed suggestions |
+| `lahori/evidence/` | Development log, round summaries, fixed suggestions, feedback, install counts, media |
+| `lahori/feedback/` | Feedback form responses and messages (consent only) |
 | `.github/workflows/lahori-check.yml` | Runs all checks on every push |
 
 Built on **FlorisBoard v0.5.2**, the last stable release. (FlorisBoard's newer development code is mid-rewrite and doesn't show suggestions.) Other FlorisBoard changes: suggestions are on by default (`AppPrefs.kt`), the app is called **Lahori Keyboard** with its own app ID `io.github.lahorikeyboard` (so it installs next to real FlorisBoard), and the version is `0.1.0-round1`.

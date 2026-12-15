@@ -1,15 +1,27 @@
-# Evidence map
+# Evidence
 
-Each point of the project brief, and where its evidence lives.
+The six kinds of proof this project keeps, where each lives, and how it stays up to date. Everything is real and dated: nothing here is written in advance of it happening.
 
-| Brief | Done by | Evidence |
-|---|---|---|
-| Suggests the spellings Lahoris actually use, in Roman Urdu, English and Punjabi, without forcing one language | `LahoriEngine.java`: one mixed dictionary; every known spelling is correct; variants are respected; bold fixes only for unknown words with a clear winner | Retests B01–B25 in `data/regression_cases.csv`; `python lahori/tools/check.py` output; the "Lahori checks" run on GitHub |
-| Load a frequency table into FlorisBoard | `tools/make_table_from_corpus.py` counts 264,148 words of real Roman Urdu text → `data/frequency_table.csv` → `tools/build_dictionary.py` → `app/src/main/assets/ime/dict/lahori.tsv`, loaded by `LatinLanguageProvider.kt` | `data/SOURCES.md` (corpus citation, limits); the `source` column on every row; the dictionary header records the table's SHA-256 and build date |
-| Three test rounds with about 24 classmates | `testing/TEST_PLAN.md`, `typing_tasks.md`, `observation_sheet.md` | `testing/round-1..3/` sheets (codes only), `testing/annoyance_log.csv`, `evidence/round-N-summary.md` |
-| Note every annoying suggestion, fix it, test again | `testing/HOW_TO_FIX.md`: each note → fix in `data/fixes.csv` → retest in `data/regression_cases.csv`; returning testers recheck in the next round | `evidence/fixed_suggestions.md` (fix, what annoyed testers, how many reported it, retest result); tags `round-1-done`… |
-| Release to students at your school and friends' schools | `release/RELEASE_CHECKLIST.md`, GitHub Releases | Release `v1.0.0` page with the APK and its date |
-| One-page install guide | `release/INSTALL.md` (also as a shareable doc / PDF) | The file and its commit history |
-| Ask users before collecting any feedback | `testing/consent.md` read and ticked before every session; consent is the feedback form's first question | Ticked consent boxes on the sheets; form structure in `release/feedback_form.md` |
-| Never collect what they type | No INTERNET permission; engine and provider never log, store or send input (`check.py` enforces it); tasks typed in a notes app, not real chats; words noted only with permission | `check.py` "Privacy checks" output; the commit removing FlorisBoard's debug logging of suggestions |
-| Code on GitHub with dated commits | Fork of FlorisBoard (built on v0.5.2) with commits for each milestone | Commit history, tags, Actions run history |
+| # | Proof | Where | How it's kept | Status |
+|---|---|---|---|---|
+| 1 | Code on GitHub with dated commits | [Commit history](https://github.com/abdullahhbinsohail/lahori-keyboard/commits/main-lahori) · [check runs](https://github.com/abdullahhbinsohail/lahori-keyboard/actions) · `evidence/development_log.md` | Every push is timestamped by GitHub and runs the retests and an app build | Ongoing |
+| 2 | Notes from each test round and the list of fixed suggestions | `testing/round-1..3/` (sheets, codes only) · `testing/annoyance_log.csv` · `evidence/round-N-summary.md` · `evidence/fixed_suggestions.md` | `python lahori/tools/report.py` after each round | After each round |
+| 3 | Screenshots and a screen recording | `evidence/media/` (add them yourself) | Name files by date: `2026-12-16-assignment-fix.png` | You add |
+| 4 | The install guide | `release/INSTALL.md` (also a shareable doc that exports to PDF) | Edit when steps change | Done |
+| 5 | Feedback messages from users | `feedback/` → `evidence/feedback.md` | `python lahori/tools/import_feedback.py`; consent-only, no names | After release |
+| 6 | Install counts | `evidence/install_counts.md` · `evidence/download_history.csv` · `evidence/manual_installs.csv` | GitHub release downloads, recorded every Monday by a workflow; in-person installs entered by hand | After first release |
+
+## What each brief point maps to
+
+| Brief | Evidence |
+|---|---|
+| Suggest the spellings people use, without forcing one language | Retests B01–B25 (`data/regression_cases.csv`), run on every push |
+| Load a frequency table into FlorisBoard | `data/frequency_table.csv` + `data/SOURCES.md`; the dictionary header records the table's SHA-256 |
+| Three test rounds with about 24 classmates; fix and retest | #2 above; each fix has a retest that runs from then on |
+| Release with a one-page install guide | #4 and #6; GitHub Release page |
+| Ask before collecting feedback; never collect what they type | `testing/consent.md`; the consent-first form; `check.py` privacy checks; the app has no internet permission |
+
+## Honest limits to state in your write-up
+
+- The frequency table is counted from a public Pakistan-wide Roman Urdu dataset plus 44 estimated words, not a Lahore-only study (`data/SOURCES.md`).
+- "Install counts" are GitHub download counts plus installs you saw yourself. The app can't count installs, by design.
