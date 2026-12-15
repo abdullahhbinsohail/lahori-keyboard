@@ -1,31 +1,23 @@
-# Feedback form (copy into Google Forms or Microsoft Forms)
+# Feedback form
 
-Form settings: **do not collect email addresses**, don't require sign-in, and turn off "limit to one response" (it needs sign-in). Put the consent question first and make the rest conditional on "Yes" (use *Go to section based on answer*).
+Live: https://docs.google.com/forms/d/e/1FAIpQLScpVQxyL2pNPDURlCd1pdyQxj3Oobe0hxgcXCw9LzOpYqLl8Q/viewform
 
----
+Settings: **Collect email addresses: Do not collect**; **Limit to 1 response: Off** (nobody has to sign in). All questions are multiple choice; question 1 is required and "No" ends the form.
 
-**Section 1: Consent** (required)
+**Title:** Apni Boli: quick feedback
 
-> This form asks about your experience with Apni Boli. It is optional and anonymous: it does not record your name or email. Please don't paste messages you've sent to anyone; describe the problem instead, or give the single word involved. Answers are used to improve Apni Boli and are summarised on its public GitHub page; individual answers are not published with any identifying details. You can skip any question.
+**Description:** Takes about a minute. Anonymous: no name or email is collected. Your answers help improve Apni Boli, a Roman Urdu autocorrect keyboard. Please don't paste any of your messages.
 
-Do you agree to share feedback on these terms?
-- Yes, continue → Section 2
-- No → end of form ("No problem, thanks for trying the keyboard!")
+| # | Question | Choices |
+|---|---|---|
+| 1 | Do you agree to share anonymous feedback about Apni Boli? A summary may appear on its public GitHub page. | Yes · No (ends the form) |
+| 2 | How long have you been using Apni Boli as your keyboard? | Less than a day · A few days · A week or more |
+| 3 | While you were typing, how often did the suggestions above the keys get in your way? | Never · Sometimes · Often |
+| 4 | Did Apni Boli ever change words you already spell your own way, like kia, nhi or kr? | No, never · Sometimes · Often |
+| 5 | When you made a real typo (like "assignmnet"), did it suggest the right word? | Yes, usually · Sometimes · Rarely |
+| 6 | Which languages do you usually mix when you type? (tick all) | Roman Urdu · English · Punjabi |
+| 7 | Compared to the keyboard you used before, typing with Apni Boli feels… | Easier · About the same · Harder |
+| 8 | How easy was it to install Apni Boli and turn it on? | Easy · A bit confusing · Hard |
+| 9 | Would you keep using Apni Boli as your main keyboard? | Yes · Maybe · No |
 
-**Section 2: Your keyboard**
-
-1. Which school are you at? *(short answer, optional)*
-2. How long have you used Apni Boli? *(less than a day / a few days / a week or more)*
-3. Which languages do you type in? *(tick all: Roman Urdu / English / Punjabi / other)*
-
-**Section 3: Suggestions**
-
-4. How often did suggestions get in your way? *(never / sometimes / often)*
-5. Describe one suggestion that annoyed you: what you typed (one word), what the bar showed, and what you wanted. *(paragraph, optional)*
-6. Did the keyboard ever push you into a spelling you don't use? Which one? *(paragraph, optional)*
-7. Is there a spelling you use that it never suggests? *(short answer, optional)*
-8. Would you keep using it? *(yes / maybe / no)* Why? *(optional)*
-
----
-
-Add each form response that describes a problem to `testing/annoyance_log.csv` as a row with round `release`, participant `F01`, `F02`... (an F code instead of a P code; `report.py` accepts both).
+To use the answers: Responses → ⋮ → **Download responses (.csv)** → save as `lahori/feedback/form_responses.csv` → `python lahori/tools/import_feedback.py`.
