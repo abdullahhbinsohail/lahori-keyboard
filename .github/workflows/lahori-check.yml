@@ -1,0 +1,44 @@
+# Lahori Keyboard: runs on every push, so each dated commit also has a dated check result.
+name: Lahori checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Dictionary in the repo matches the table and fixes
+        run: |
+          cp app/src/main/assets/ime/dict/lahori.tsv /tmp/committed.tsv
+          python lahori/tools/build_dictionary.py
+          grep -v '^#meta	built' /tmp/committed.tsv > /tmp/a.tsv
+          grep -v '^#meta	built' app/src/main/assets/ime/dict/lahori.tsv > /tmp/b.tsv
+          if ! diff -q /tmp/a.tsv /tmp/b.tsv; then
+            echo "::error::lahori.tsv is out of date. Run python lahori/tools/build_dictionary.py and commit it."
+            exit 1
+          fi
+
+      - name: Regression cases and privacy checks
+        run: python lahori/tools/check.py
+
+      - name: Test-round paper trail
+        run: python lahori/tools/report.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lahori-evidence
+          path: lahori/evidence/
