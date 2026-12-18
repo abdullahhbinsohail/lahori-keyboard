@@ -20,6 +20,6 @@ Settings: **Collect email addresses: Do not collect**; **Limit to 1 response: Of
 | 8 | How easy was it to install Apni Boli and turn it on? | Easy · A bit confusing · Hard |
 | 9 | Would you keep using Apni Boli as your main keyboard? | Yes · Maybe · No |
 | 10 | How old are you? (optional; broad ranges so nobody can be identified) | Under 16 · 16–18 · 19–22 · 23 or older · Prefer not to say |
-| 11 | What's one thing that would make Apni Boli better for you? (optional, short answer) | Free text |
+| 11 | Any suggestions or improvements? (optional, short answer) | Free text |
 
 To use the answers: Responses → ⋮ → **Download responses (.csv)** → save as `lahori/feedback/form_responses.csv` → `python lahori/tools/import_feedback.py`.

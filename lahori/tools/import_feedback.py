@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FEEDBACK = ROOT / "lahori" / "feedback"
 OUT = ROOT / "lahori" / "evidence" / "feedback.md"
 PERSONAL = re.compile(r"e-?mail|\bname\b|phone|number|username|address|whatsapp|instagram|contact", re.I)
-OPEN_QUESTION = re.compile(r"describe|push|spelling you use|never suggests|why|comment|anything else|better for you|improve", re.I)
+OPEN_QUESTION = re.compile(r"describe|push|spelling you use|never suggests|why|comment|anything else|better for you|improve|suggestion", re.I)
 
 
 def rows_of(path):
